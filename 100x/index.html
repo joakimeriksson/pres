@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>100x: The agentic coding burnout — Joakim Eriksson, RISE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- reveal.js and the logo are shared with the fm1-emu-short deck: serve the repo root -->
+<link rel="stylesheet" href="../fm1-emu-short/vendor/reset.css">
+<link rel="stylesheet" href="../fm1-emu-short/vendor/reveal.css">
+<style>
+/* ---------- tokens (as in agentic-hw and fm1-emu) ---------- */
+:root{
+  --ink:#222222;
+  --grey:#666666;
+  --mute:#9a9a9a;
+  --teal:#009BA5;
+  --teal-tint:#E6F4F5;
+  --yellow:#FFE500;     /* RISE accent: reserved for the human in the loop */
+  --coral:#D9534F;
+  --coral-tint:#FBEBEA;
+  --paper:#ffffff;
+  --panel:#18191b;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+/* ---------- base ---------- */
+.reveal{font-family:var(--sans);color:var(--ink);font-size:24px;line-height:1.35}
+.reveal .slides{text-align:left}
+.reveal .slides section{height:720px;box-sizing:border-box;padding:52px 64px 48px 64px}
+.reveal .slides section::after{content:"";position:absolute;right:48px;bottom:36px;width:38px;height:48px;
+  background:url(../fm1-emu-short/assets/rise-logo.png) no-repeat center/contain}
+.reveal .slides section.title::after{width:88px;height:112px;right:64px;top:52px;bottom:auto}
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--sans);color:var(--ink);text-transform:none;letter-spacing:-.015em;margin:0}
+.reveal h1{font-size:72px;font-weight:400;line-height:1.02}
+.reveal h2{font-size:42px;font-weight:700;line-height:1.12;letter-spacing:-.022em;margin-bottom:8px}
+.reveal h3{font-size:24px;font-weight:700;color:var(--teal);margin:0 0 10px}
+.reveal p{margin:0 0 .6em}
+.reveal .sub{font-size:22px;color:#555;margin-bottom:18px}
+.reveal .slides section:not(.title):not(.close)>h2:first-of-type::before{content:"";display:block;width:56px;height:5px;background:var(--teal);margin:0 0 14px}
+.reveal strong{font-weight:700}
+.reveal em{font-style:italic}
+.reveal code,.reveal .mono{font-family:var(--mono);font-size:.92em}
+.reveal .small{font-size:19px;line-height:1.32}
+.reveal .grey{color:var(--grey)}
+.reveal .teal{color:var(--teal)}
+.reveal .coral{color:var(--coral)}
+.reveal ul{margin:0;padding-left:1.1em}
+.reveal li{margin:0 0 .45em;padding-left:.15em}
+.reveal li::marker{color:var(--teal)}
+.reveal .cols{display:grid;gap:36px}
+.reveal .cols.two{grid-template-columns:1fr 1fr}
+.reveal .card{background:var(--teal-tint);padding:20px 22px;font-size:20px}
+.reveal .card h3{font-size:22px}
+.reveal .card.bad{background:var(--coral-tint)}
+.reveal .card.bad h3{color:var(--coral)}
+.reveal .card.human{background:#FFF9C2}
+.reveal .card.human h3{color:var(--ink)}
+.reveal .foot{position:absolute;left:64px;right:140px;bottom:44px;font-size:20px}
+/* stats */
+.reveal .stats{display:grid;gap:22px}
+.reveal .stat b{display:block;font-size:56px;font-weight:700;color:var(--teal);line-height:1;letter-spacing:-.02em}
+.reveal .stat span{display:block;font-size:17px;color:var(--grey);margin-top:6px;line-height:1.3}
+.reveal .stat.bad b{color:var(--coral)}
+.reveal .stat b small{font-size:26px;font-weight:400;color:var(--grey);letter-spacing:0}
+/* numbered pattern (slide 8) */
+.reveal .num{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;
+  background:var(--teal);color:#fff;font-weight:700;font-size:20px;flex:none}
+.reveal .pattern p{display:flex;gap:16px;align-items:flex-start;margin:0 0 16px;font-size:21px;line-height:1.3}
+.reveal .pattern p strong{display:block;font-size:23px}
+/* facts with ✕ (slide 7) */
+.reveal .facts{margin-top:18px;display:grid;gap:12px}
+.reveal .facts p{margin:0;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;font-size:20px;line-height:1.3;padding:12px 18px;background:var(--coral-tint);border-left:5px solid var(--coral)}
+.reveal .facts p>i{font-style:normal;font-weight:700;font-size:26px;line-height:1;color:var(--coral);text-align:center}
+.reveal .facts strong{display:block;font-size:22px}
+/* loop strip (slide 5) */
+.reveal .loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px;font-size:19px}
+.reveal .loop b{font-weight:700;background:#fff;border:2px solid var(--teal);border-radius:6px;padding:4px 10px}
+.reveal .loop i{font-style:normal;color:var(--grey)}
+.reveal .loop .rest{background:#fff;border:2px dashed var(--mute);border-radius:6px;padding:4px 10px;color:var(--grey)}
+.reveal .card.bad .loop b{border-color:var(--coral)}
+/* code log (slide 4) */
+.reveal pre.code{font-family:var(--mono);font-size:18px;line-height:1.5;background:var(--panel);color:#e8e8e8;padding:16px 22px;margin:10px 0 0;border-radius:6px;white-space:pre;box-shadow:none;width:auto}
+.reveal pre.code .c{color:#8a8f96}
+.reveal pre.code .k{color:#6fd3da}
+.reveal pre.code .n{color:#f0b35a}
+.reveal pre.code .y{color:var(--yellow)}
+/* charts */
+.reveal svg text{font-family:var(--sans)}
+.reveal .bar{fill:var(--teal);transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal .bar.hot{fill:var(--coral)}
+.reveal .bar.dim{fill:#cfd6d8}
+.reveal section.present .bar{transform:scaleY(1)}
+.reveal .vlab{font-size:17px;fill:var(--ink);font-weight:700;text-anchor:middle}
+.reveal .xlab{font-size:16px;fill:var(--grey);text-anchor:middle}
+.reveal .axis{stroke:#bbb;stroke-width:1.5}
+/* branch fan-in (slide 6) */
+.reveal .br rect{fill:#fff;stroke:var(--teal);stroke-width:2}
+.reveal .br text{font-family:var(--mono);font-size:14px;fill:var(--ink)}
+.reveal .wire{stroke:var(--teal);stroke-width:1.6;fill:none;opacity:.7}
+.reveal .me{fill:var(--yellow);stroke:var(--ink);stroke-width:2}
+/* project gallery (slide 10) */
+.reveal .tally{display:flex;gap:26px;margin:-6px 0 14px;font-size:16px;color:var(--grey)}
+.reveal .tally b{font-size:28px;color:var(--teal);letter-spacing:-.02em;margin-right:7px}
+.reveal .gallery a{display:block}
+.reveal .gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 12px;margin-top:0}
+.reveal .gallery .row-label{grid-column:1/-1;margin:6px 0 0;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.reveal .gallery .row-label:first-child{margin-top:0}
+.reveal .gallery figure{margin:0;opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease}
+.reveal section.present .gallery figure{opacity:1;transform:none}
+html.reveal-print .reveal .gallery figure{opacity:1;transform:none}
+.reveal .slides section.nologo::after{display:none}
+.reveal .gallery img{display:block;width:100%;height:98px;object-fit:cover;border-radius:6px;background:var(--panel);border:1px solid #e2e2e2;box-sizing:border-box;margin:0}
+.reveal .gallery figcaption{font-size:13px;line-height:1.25;color:var(--grey);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reveal .gallery figcaption b{display:block;font-size:15px;color:var(--ink)}
+.reveal .gallery .more div{height:98px;box-sizing:border-box;padding:10px 12px;border-radius:6px;background:var(--teal-tint);border-left:5px solid var(--teal);font-family:var(--mono);font-size:12px;line-height:1.4;color:var(--ink)}
+/* closing */
+.reveal .slides section.close{display:flex !important;flex-direction:column;justify-content:center}
+.reveal .big{font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0}
+.reveal .punch{font-size:30px;line-height:1.25;letter-spacing:-.015em;margin-top:40px;padding-top:24px;border-top:4px solid var(--teal);max-width:900px}
+/* fragments: keep quiet */
+.reveal .fragment.rise{opacity:0;transform:translateY(8px);transition:all .35s ease}
+.reveal .fragment.rise.visible{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){ .reveal .fragment.rise,.reveal .bar{transition:none} }
+html.reveal-print .reveal .bar{transform:none !important}
+@media print{ .reveal .slides section::after{display:block} }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1 · Title ============ -->
+<section class="title" data-timing="15">
+  <div style="margin-top:70px">
+    <h1 style="font-size:220px;font-weight:700;letter-spacing:-.05em;line-height:.9;color:var(--teal)">100x</h1>
+    <p style="font-size:54px;letter-spacing:-.02em;margin:18px 0 28px">The agentic coding burnout</p>
+    <p style="font-size:26px;color:var(--grey);margin:0 0 40px">What my own GitHub says about coding with agents</p>
+    <p class="small grey">Joakim Eriksson, RISE — 2026</p>
+  </div>
+  <aside class="notes">0:00. These tools promise to make us 100x developers. Some days it actually feels like that. So why are so many of us more tired than ever? I'll answer with the only data I really trust: my own.</aside>
+</section>
+
+<!-- ============ 2 · Eight years of GitHub ============ -->
+<section data-timing="35">
+  <h2>My GitHub, 2019–2026</h2>
+  <p class="sub">Contributions per year, from the public calendar</p>
+  <div id="chart-years"></div>
+  <p class="foot">Seven years of <strong>30–375</strong> a year. Then 2026: <strong class="coral">5 048</strong>, with a month to go. <span class="grey">About 100x 2024.</span></p>
+  <aside class="notes">0:15. This is my GitHub. Seven years of a normal, human rhythm: a project burst in 2022, quiet years around it. Thirty, fifty, a hundred contributions a year. Then 2026. Five thousand, with December still to go. Compared with 2024 that is ninety-seven times. So the title is not a joke: it's roughly 100x.</aside>
+</section>
+
+<!-- ============ 3 · 2026 month by month ============ -->
+<section data-timing="30">
+  <h2>2026, month by month</h2>
+  <p class="sub">It roughly doubles every month from August</p>
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:44px;align-items:start">
+    <div id="chart-months"></div>
+    <div class="stats" style="margin-top:6px">
+      <div class="stat bad"><b>264</b><span>contributions on a single day, Sunday 22 November. More than all of 2019, 2020, 2021, 2023 or 2024.</span></div>
+      <div class="stat bad"><b>44 <small>days</small></b><span>in a row. In seven years before that: never more than 4.</span></div>
+      <div class="stat bad"><b>43 %</b><span>on weekends. It used to be about 10&nbsp;%.</span></div>
+    </div>
+  </div>
+  <aside class="notes">0:50.Month by month it doubles. And look at the shape of it. One Sunday: 264 contributions, more than whole years before. Forty-four days in a row; for seven years I never did more than four. And weekends went from ten percent to more than forty. The weekends went first, and the volume followed.</aside>
+</section>
+
+<!-- ============ 4 · One Sunday night ============ -->
+<section data-timing="30">
+  <h2>One Sunday night</h2>
+  <p class="sub">My commits from the last nine days, by hour of the day: <strong class="coral">70 %</strong> outside 08–17</p>
+  <div id="chart-hours"></div>
+  <pre class="code"><span class="c">Sun 29 Nov</span>  <span class="n">20:09–20:18</span>  review fixes merged into 7 Raspberry Pi 3 branches
+            <span class="n">23:38–23:40</span>  <span class="k">10 PRs merged in 103 seconds</span>  <span class="c">orin-usb-net … orin-gpu-silicon</span>
+<span class="c">Mon 30 Nov</span>  <span class="n">00:33:54   </span>  main merged into <span class="k">12 agent branches, in the same second</span>
+            <span class="n">07:05–07:07</span>  12 more PRs merged, before work
+            <span class="y">08:00      </span>  <span class="y">the day job</span></pre>
+  <aside class="notes">1:20.And when. Seventy percent of last week's commits are outside office hours, with a peak at eight in the evening. Here's last Sunday night. Ten pull requests merged in under two minutes before midnight. At 00:33, twelve agent branches updated in the same second. At seven the next morning, twelve more merged. Then the day job. Every developer here has a night like this.</aside>
+</section>
+
+<!-- ============ 5 · The pauses disappeared ============ -->
+<section data-timing="30">
+  <h2>So why am I tired? The pauses disappeared</h2>
+  <div class="cols two" style="margin-top:26px">
+    <div class="card">
+      <h3>Before</h3>
+      <div class="loop"><b>write</b><i>→</i><span class="rest">compile ☕</span><i>→</i><span class="rest">tests run ☕</span><i>→</i><b>think</b></div>
+      <p>The waiting wasn't wasted. <strong>It was recovery.</strong></p>
+    </div>
+    <div class="card bad">
+      <h3>Now</h3>
+      <div class="loop"><b>prompt</b><i>→</i><b>40 s</b><i>→</i><b>review</b><i>→</i><b>prompt</b><i>→ …</i></div>
+      <p>Too short to rest, too long to do anything else.</p>
+      <p class="fragment rise">Sometimes brilliant, sometimes off the rails: <strong>a variable reward. That's how slot machines work.</strong></p>
+    </div>
+  </div>
+  <aside class="notes">1:50.So why tired, if it's going so well? First: the pauses disappeared. Coding had built-in rest: compile, run the tests, get a coffee. That was recovery. Now: prompt, forty seconds, review, prompt. Too short to rest, too long to start something else. And the reward is unpredictable. That's the mechanic that makes slot machines hard to walk away from.</aside>
+</section>
+
+<!-- ============ 6 · From maker to reviewer ============ -->
+<section data-timing="30">
+  <h2>From maker to reviewer</h2>
+  <div style="display:grid;grid-template-columns:600px 1fr;gap:40px;align-items:center;margin-top:10px">
+    <div id="fan"></div>
+    <ul class="small" style="font-size:21px">
+      <li><strong>Reviewing is harder than writing.</strong> You rebuild someone else's mental model, every time, at speed.</li>
+      <li><strong>Hundreds of small calls a day:</strong> accept, reject, redirect. Decision fatigue is real.</li>
+      <li><strong>Parallel agents make you the bottleneck.</strong> Twelve branches, one human: an air traffic controller at 00:33.</li>
+    </ul>
+  </div>
+  <aside class="notes">2:20.Second: we changed jobs without noticing. I used to be a maker. Now I'm the reviewer and manager of a very fast, very confident junior colleague, or twelve of them. Reviewing is more tiring than writing: you rebuild someone else's model every time. Every merge is a decision. And with parallel agents, the one yellow dot in this picture is the bottleneck. That's me.</aside>
+</section>
+
+<!-- ============ 7 · Nothing tells you to stop ============ -->
+<section data-timing="30">
+  <h2>Nothing is hard to start, so nothing tells you to stop</h2>
+  <div class="facts">
+    <p><i>✕</i><span><strong>The fun has no stopping point</strong>Synths, emulators, robots, voices: every idea in my backlog is one prompt away.</span></p>
+    <p class="fragment rise"><i>✕</i><span><strong>Sunday became my biggest day</strong>The only day with no meetings to interrupt.</span></p>
+    <p class="fragment rise"><i>✕</i><span><strong>Cognitive debt</strong>I ship code I only half understand, and part of my brain stays on alert.</span></p>
+    <p class="fragment rise"><i>✕</i><span><strong>“Did I actually build this?”</strong>The craft feeling used to be what refilled the tank.</span></p>
+  </div>
+  <aside class="notes">2:50.Third, and this is the twist: it isn't misery. It's joy. Synths, emulators, robots. The cost of starting dropped to zero, so there's always one more thing. Sunday is my biggest day because nobody interrupts. Two quieter costs: code I only half understand, and the question at the end of the day: did I actually build this?</aside>
+</section>
+
+<!-- ============ 8 · What I'm trying ============ -->
+<section data-timing="30">
+  <h2>What I'm trying (not always succeeding)</h2>
+  <div class="pattern" style="margin-top:24px">
+    <p><span class="num">1</span><span><strong>Decide what “done” means before I start.</strong> The agent will never stop by itself, and neither will I.</span></p>
+    <p><span class="num">2</span><span><strong>Timebox, and stop at green.</strong> Not mid-flight with twelve branches open.</span></p>
+    <p><span class="num">3</span><span><strong>One thread when the thinking matters.</strong> Parallel agents are for chores, not for design.</span></p>
+    <p><span class="num">4</span><span><strong>Write the plan myself.</strong> Stay the architect, not just the approver.</span></p>
+    <p><span class="num">5</span><span><strong>Keep some craft.</strong> Write some code by hand, on purpose.</span></p>
+  </div>
+  <aside class="notes">3:20.So what helps? Things I'm trying, and as you've seen, not always succeeding at. Decide what done means before I start. Timebox, and stop at a green state. One thread when the thinking matters. Write the plan myself, so I stay the architect. And keep some craft: write some code by hand, on purpose.</aside>
+</section>
+
+<!-- ============ 9 · For those of us who lead ============ -->
+<section data-timing="30">
+  <h2>For those of us who lead teams</h2>
+  <div class="cols two" style="margin-top:22px;gap:22px">
+    <div class="card human"><h3>Don't expect 100x people</h3>The tools got 100x faster. The human in the loop didn't get 100x the stamina.</div>
+    <div class="card"><h3>Outcomes, not output</h3>Many of my 5 048 are agent merges, twelve of them in one second. Commits are not work.</div>
+    <div class="card"><h3>Review is work</h3>Count it and plan for it, like any other work.</div>
+    <div class="card"><h3>Make stopping visible</h3>Say when you log off. Don't send the 00:33 message.</div>
+  </div>
+  <aside class="notes">3:50.And to those of us who lead teams, me included, since I run a unit: don't expect 100x people just because the tools feel 100x. Measure outcomes, not output; my own graph proves commits aren't work. Count review as real work. And make stopping visible: the team sees when the boss merges at 00:33.</aside>
+</section>
+
+<!-- ============ 10 · The other side of 100x ============ -->
+<section data-timing="25" class="nologo" style="padding-top:40px">
+  <h2>The other side of 100x</h2>
+  <div class="tally">
+    <span><b>~20</b>new repos since September</span>
+    <span><b>27</b>videos in two months</span>
+    <span><b>170 000</b>views</span>
+    <span><b>75 000</b>on just one</span>
+    <span><b>1 326 ★</b>esp32sim</span>
+  </div>
+  <div class="gallery">
+    <p class="row-label">Work · IoT ports, emulators and simulators</p>
+    <figure><img src="../agentic-hw/assets/gh-3190-nrf54l15.png" alt="nRF54L15 test results in the Contiki-NG pull request" style="object-fit:cover;object-position:left top;background:#fff"><figcaption><b>Contiki-NG → nRF54L15</b>A new Nordic SoC, tested</figcaption></figure>
+    <figure><img src="../agentic-hw/assets/fpga-monitor.png" alt="Contiki-NG booting on a RISC-V SoC in an FPGA" style="object-fit:cover;object-position:left top;transform-origin:left top"><figcaption><b>Contiki-NG → RISC-V</b>On a SoC in an FPGA</figcaption></figure>
+    <figure><img src="assets/projects/contiki-ng.jpg" data-remote="https://raw.githubusercontent.com/contiki-ng/contiki-ng/develop/tools/readthedocs/contiki_logo.png" alt="Contiki-NG logo" style="object-fit:contain;background:#fff"><figcaption><b>Contiki-NG → ESP32</b>On top of FreeRTOS</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=A9dHKvVhu1k" target="_blank"><img src="assets/projects/yt-A9dHKvVhu1k.jpg" data-remote="https://i.ytimg.com/vi/A9dHKvVhu1k/mqdefault.jpg" alt="Cooja-NG video"></a><figcaption><b>Cooja-NG</b>Zephyr, RIOT, Contiki-NG</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=waoWFilTWEc" target="_blank"><img src="assets/projects/yt-waoWFilTWEc.jpg" data-remote="https://i.ytimg.com/vi/waoWFilTWEc/mqdefault.jpg" alt="There is no ESP32 in this video"></a><figcaption><b>esp32sim</b>ESP32 in a browser · 1 326 ★</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=LDYEcrK_I24" target="_blank"><img src="assets/projects/yt-LDYEcrK_I24.jpg" data-remote="https://i.ytimg.com/vi/LDYEcrK_I24/mqdefault.jpg" alt="sbc-emu video"></a><figcaption><b>sbc-emu</b>Seven boards, in Rust</figcaption></figure>
+
+    <p class="row-label">Work · agents and robots</p>
+    <figure><img src="../agents-in-the-factory/assets/flow-segmented.png" alt="OTTO testbed IT/OT zones" style="object-fit:cover;object-position:center 70%;background:#fff"><figcaption><b>OTTO testbed</b>Agents in the OT loop</figcaption></figure>
+    <figure><img src="../edge-ai-in-the-loop/assets/lecture/candytron-table.jpg" alt="The CandyTron robot arm over candy"><figcaption><b>CandyTron 4000</b>A robot that hands out candy</figcaption></figure>
+    <figure><img src="assets/projects/reachy.jpg" data-remote="https://raw.githubusercontent.com/joakimeriksson/physical-agent/HEAD/presentation/jfokus2026-slides/public/reachy-mini.png" alt="Reachy Mini robot on a desk"><figcaption><b>Reachy Mini</b>Local LLM, Swedish voices</figcaption></figure>
+    <figure><img src="../agentic-hw-2/assets/devicedock.jpg" alt="DeviceDock"><figcaption><b>DeviceDock</b>Real boards for an agent</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=_jhHDJYEpxY" target="_blank"><img src="assets/projects/yt-_jhHDJYEpxY.jpg" data-remote="https://i.ytimg.com/vi/_jhHDJYEpxY/mqdefault.jpg" alt="SID-Disco on the Atech devkit"></a><figcaption><b>Atech devkit</b>Firmware and emulator</figcaption></figure>
+    <figure class="more"><div>mcp-agents · agent-sim-protocol · a2a-examples · kokoro-voice-server · RISE Agentic Hackathon</div><figcaption><b>…and more agents</b>MCP, A2A, simulators</figcaption></figure>
+
+    <p class="row-label">For fun · synths and games</p>
+    <figure><a href="https://www.youtube.com/watch?v=d_LiwzvXMGM" target="_blank"><img src="assets/projects/yt-d_LiwzvXMGM.jpg" data-remote="https://i.ytimg.com/vi/d_LiwzvXMGM/mqdefault.jpg" alt="I emulated the M-VAVE FM-1 so you can play it in a browser"></a><figcaption><b>fm1-emu</b>In a browser · ▶ 75K</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=pHscJCtCjJo" target="_blank"><img src="assets/projects/yt-pHscJCtCjJo.jpg" data-remote="https://i.ytimg.com/vi/pHscJCtCjJo/mqdefault.jpg" alt="fm1-dock 1.0 video"></a><figcaption><b>fm1-dock</b>30 synths, one firmware</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=79sPPWOn-lQ" target="_blank"><img src="assets/projects/yt-79sPPWOn-lQ.jpg" data-remote="https://i.ytimg.com/vi/79sPPWOn-lQ/mqdefault.jpg" alt="Scintilla laser harp video"></a><figcaption><b>Scintilla</b>Elka Synthex, reborn</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=gNi-Ny2an1c" target="_blank"><img src="assets/projects/yt-gNi-Ny2an1c.jpg" data-remote="https://i.ytimg.com/vi/gNi-Ny2an1c/mqdefault.jpg" alt="FM-1 SID video"></a><figcaption><b>fm1-sid</b>C64 SID on the FM-1</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=h7g7iTcbc6c" target="_blank"><img src="assets/projects/yt-h7g7iTcbc6c.jpg" data-remote="https://i.ytimg.com/vi/h7g7iTcbc6c/mqdefault.jpg" alt="brusverk video"></a><figcaption><b>brusverk</b>Zero sound files</figcaption></figure>
+    <figure><a href="https://www.youtube.com/watch?v=P8pZbIkQ7WE" target="_blank"><img src="assets/projects/yt-P8pZbIkQ7WE.jpg" data-remote="https://i.ytimg.com/vi/P8pZbIkQ7WE/mqdefault.jpg" alt="Neon Velocity trailer"></a><figcaption><b>Neon Velocity</b>Antigravity racing</figcaption></figure>
+  </div>
+  <aside class="notes">4:20. And I want to be fair to the tools, because this is the other side of 100x. At work: Contiki-NG on new chips, emulators and simulators that let agents test firmware without hardware, agents in a factory testbed, robots. And for fun: synths reborn on a pocket synth, and games. On YouTube I posted four videos in 2007 to 2009, then nothing for seventeen years. In the last two months: twenty-seven, a hundred and seventy thousand views, seventy-five thousand on just one. Thirteen hundred stars on esp32sim. Most of it would never have existed. It's the most fun I've had in years.</aside>
+</section>
+
+<!-- ============ 11 · Close ============ -->
+<section class="close" data-timing="15">
+  <p class="big">The tools may be 100x.</p>
+  <p class="big teal">We're still 1x.</p>
+  <p class="punch">Keep the joy. Design the pauses.<br><span class="grey" style="font-size:24px">Thank you. Joakim Eriksson, RISE</span></p>
+  <aside class="notes">4:45. So: the tools may be 100x. We're still 1x, and that's the speed limit. Keep the joy, and design the pauses, because nobody else will. Thank you.</aside>
+</section>
+
+</div>
+</div>
+
+<script src="../fm1-emu-short/vendor/reveal.js"></script>
+<script src="../fm1-emu-short/vendor/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280, height: 720, margin: 0.04,
+  center: false, hash: true, progress: true, controls: false,
+  slideNumber: 'c/t',
+  transition: 'fade', transitionSpeed: 'fast', backgroundTransition: 'none',
+  defaultTiming: 30,
+  totalTime: 300,              // five minutes; data-timing per slide sums to 300 s
+  plugins: [ RevealNotes ]
+});
+
+// ---------- bar charts, drawn from the data ----------
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const fmt = n => n >= 1000 ? n.toLocaleString('en').replace(/,/g, ' ') : String(n);
+/* opts: w, h, barW, valueLabels, cls(i,v) → extra class, labelEvery */
+function bars(id, labels, values, o){
+  const host = document.getElementById(id); if (!host) return;
+  const W = o.w, H = o.h, top = o.valueLabels ? 30 : 8, bottom = 30;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': o.aria }, host);
+  const max = Math.max(...values), step = W / values.length, bw = Math.min(o.barW, step * .8);
+  const base = H - bottom, scale = (base - top) / max;
+  values.forEach((v, i) => {
+    const x = i * step + (step - bw) / 2, h = Math.max(v * scale, v > 0 ? 2 : 0);
+    const r = el('rect', { x, y: base - h, width: bw, height: h, class: 'bar ' + (o.cls ? o.cls(i, v) : '') }, svg);
+    r.style.transitionDelay = (i * (o.stagger ?? 60)) + 'ms';
+    if (o.valueLabels) el('text', { x: x + bw / 2, y: base - h - 8, class: 'vlab' }, svg, fmt(v));
+    if (!o.labelEvery || i % o.labelEvery === 0) el('text', { x: x + bw / 2, y: base + 22, class: 'xlab' }, svg, labels[i]);
+  });
+  el('line', { x1: 0, x2: W, y1: base, y2: base, class: 'axis' }, svg);
+}
+
+// Public contribution calendar, github.com/joakimeriksson, fetched 30 Nov 2026
+bars('chart-years',
+  ['2019','2020','2021','2022','2023','2024','2025','2026'],
+  [30, 58, 109, 375, 143, 52, 182, 5048],
+  { w: 1150, h: 390, barW: 96, valueLabels: true, stagger: 90, aria: 'Contributions per year',
+    cls: (i) => i === 7 ? 'hot' : '' });
+
+bars('chart-months',
+  ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'],
+  [19, 24, 53, 93, 176, 243, 264, 174, 575, 1134, 2293],
+  { w: 820, h: 470, barW: 54, valueLabels: true, aria: 'Contributions per month in 2026',
+    cls: (i) => i >= 8 ? 'hot' : '' });
+
+// Commits 22–30 Nov 2026 by hour of day (Stockholm time), GitHub commit search, n = 788
+bars('chart-hours',
+  [...Array(24).keys()].map(h => String(h).padStart(2, '0')),
+  [69,26,3,2,0,0,8,21,30,23,48,40,12,29,14,17,22,42,38,49,115,60,54,66],
+  { w: 1150, h: 190, barW: 32, labelEvery: 2, stagger: 25, aria: 'Commits by hour of day',
+    cls: (i) => (i >= 8 && i < 17) ? 'dim' : '' });
+
+// ---------- gallery: staggered entry; a picture not copied into assets/projects falls back to GitHub ----------
+document.querySelectorAll('.gallery figure').forEach((f, i) => f.style.transitionDelay = (i * 70) + 'ms');
+document.querySelectorAll('.gallery img[data-remote]').forEach(img => {
+  const swap = () => { if (img.src !== img.dataset.remote) img.src = img.dataset.remote; };
+  img.addEventListener('error', swap, { once: true });
+  if (img.complete && img.naturalWidth === 0) swap();
+});
+
+// ---------- twelve agent branches, one human (slide 6) ----------
+(function fan(){
+  const host = document.getElementById('fan'); if (!host) return;
+  const names = ['rpi3','rpi3-usb','rpi3-hdmi','rpi3-v3d','rpi3-wifi','rpi3-composite',
+                 'rpi3-v3d-guest','rpi3-vchiq','rpi3-h264','rpi3-web','rpi3-v3d-par','rpi3-qpu-jit'];
+  const W = 600, H = 470, rowH = 37, y0 = 14, bw = 230, bh = 28, cx = 500, cy = H / 2;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Twelve agent branches converging on one human' }, host);
+  names.forEach((n, i) => {
+    const y = y0 + i * rowH;
+    el('path', { d: `M ${bw} ${y + bh / 2} C ${bw + 120} ${y + bh / 2}, ${cx - 140} ${cy}, ${cx - 44} ${cy}`, class: 'wire' }, svg);
+    const g = el('g', { class: 'br' }, svg);
+    el('rect', { x: 0, y, width: bw, height: bh, rx: 5 }, g);
+    el('text', { x: 12, y: y + 19 }, g, 'claude/' + n);
+  });
+  el('circle', { cx, cy, r: 44, class: 'me' }, svg);
+  el('text', { x: cx, y: cy + 7, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700 }, svg, 'me');
+  el('text', { x: cx, y: cy + 74, 'text-anchor': 'middle', 'font-size': 18, fill: '#666' }, svg, '00:33');
+})();
+</script>
+</body>
+</html>
