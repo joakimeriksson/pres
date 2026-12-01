@@ -210,3 +210,14 @@ html,body,.reveal-viewport{background:radial-gradient(1400px 700px at 100% 0%,#e
 .reveal .node{filter:drop-shadow(0 4px 10px rgba(6,51,58,.12))}
 .reveal .node.si{filter:drop-shadow(0 6px 14px rgba(0,125,133,.28))}
 .reveal .thanks-loop{position:static;width:460px;height:345px;display:block}
+/* ?print-pdf: reveal's print CSS zeroes every slide's padding; put the deck's own back */
+html.reveal-print .reveal .slides section:not(.demo-slide):not(.divider){padding:52px 64px 48px 64px!important}
+html.reveal-print .reveal .slides section.divider{padding:0 96px!important}
+/* ?print-pdf, continued: gradient-clipped text prints with stray box edges, so print it solid; animated dots
+   freeze wherever they happen to be (one lands on a label), so hide them; live-only demo controls go too */
+html.reveal-print .reveal .grad,
+html.reveal-print .reveal .stat b{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--teal-dark)!important}
+html.reveal-print .reveal .stat.bad b{color:var(--coral)!important}
+html.reveal-print .reveal svg circle:has(> animateMotion){display:none}
+html.reveal-print .reveal .demo-nav,
+html.reveal-print .reveal .demo-cap .grey{display:none}

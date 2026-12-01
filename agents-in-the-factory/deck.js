@@ -18,6 +18,7 @@ Reveal.initialize({
   defaultTiming: 60,
   totalTime: 1800,
   preloadIframes: true,
+  pdfSeparateFragments: false,   // ?print-pdf: one page per slide, every fragment shown
   plugins: [ RevealNotes ]
 });
 
@@ -27,7 +28,7 @@ function countUp(section){
   section.querySelectorAll('.count[data-to]').forEach(el => {
     const to = +el.dataset.to;
     const fmt = n => n >= 1000 ? n.toLocaleString('en').replace(/,/g, ' ') : String(n);
-    if (reduce) { el.textContent = fmt(to); return; }
+    if (reduce || printing) { el.textContent = fmt(to); return; }
     const t0 = performance.now(), dur = 900;
     (function tick(now){
       const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
@@ -36,7 +37,9 @@ function countUp(section){
     })(t0);
   });
 }
-Reveal.on('ready', e => countUp(e.currentSlide));
+// ?print-pdf: no slide is ever 'shown', so put every final value in place at once
+const printing = /print-pdf/.test(location.search);
+Reveal.on('ready', e => printing ? countUp(document) : countUp(e.currentSlide));
 Reveal.on('slidechanged', e => countUp(e.currentSlide));
 
 // Demo slides: the viewer takes keyboard focus once you click in it, so the deck would stop hearing the

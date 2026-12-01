@@ -204,7 +204,8 @@
     <path class="arrow fragment" data-fragment-index="2" style="marker-end:url(#ah2)" d="M850 95 L906 95"/>
     <g class="fragment" data-fragment-index="3">
       <path d="M906 80 L852 80" stroke="#666" stroke-width="1.6" fill="none" style="marker-end:url(#ahg)"/>
-      <text x="850" y="146" text-anchor="middle" font-size="15" fill="#666" font-style="italic">compared with each other</text>
+      <text x="878" y="34" text-anchor="middle" font-size="15" fill="#666" font-style="italic">compared with</text>
+      <text x="878" y="52" text-anchor="middle" font-size="15" fill="#666" font-style="italic">each other</text>
     </g>
     <g class="fragment" data-fragment-index="4">
       <path class="arrow" style="marker-end:url(#ah2)" d="M1105 140 L1105 200 L130 200 L130 134"/>
@@ -616,9 +617,10 @@
   <aside class="notes">21:05. What we need from partners and what we bring. Bring your naming, your zones and IT systems, your worst failures and your numbers. We add a zone design with rationale and a target architecture, real protocols (the testbed already publishes to a real MQTT broker, Sparkplug B and an OPC UA server), a real PLC through OpenPLC, which brings the hardware back into the loop, and workshops where you break the plant yourselves.</aside>
 </section>
 <!-- ============ 3.15 · Conclusions ============ -->
-<section data-timing="60">
+<section class="roomy" data-timing="60">
   <h2>What to take home</h2>
-  <div class="cols three" style="margin-top:26px">
+  <div class="mid" style="top:120px;bottom:80px">
+  <div class="cols three" style="">
     <div class="card fragment rise"><p><span class="num">1</span><strong>An agent is its tools and what they let it see</strong></p><p class="small grey">In a plant, what it sees is the information flow. Designing that flow is designing the agent.</p></div>
     <div class="card fragment rise"><p><span class="num">2</span><strong>Green by accident exists in every plant</strong></p><p class="small grey">A drifting probe keeps the HMI on schedule while the charge cracks — or the energy drains away. Nothing alarms on physics; an agent that reads trends could.</p></div>
     <div class="card fragment rise"><p><span class="num">3</span><strong>Naming the cause is still human work</strong></p><p class="small grey">Small local models trust the alarm or guess early. Frontier models read the signals — but not yet the physics behind a fault that never alarms. Test them on a plant you can break.</p></div>
@@ -628,6 +630,7 @@
     <span>In the hardware work it was a cable and a button. <strong>In the plant it is the approval to restart</strong> — and that is the row nobody should automate first.</span>
   </div>
   <p class="fragment rise" style="text-align:center;font-size:32px;margin-top:24px">The models are competent. <strong class="teal">Put the plant in the loop anyway.</strong></p>
+  </div>
   <aside class="notes">22:05. Three things. An agent is its tools; in a plant its tools are the information flow, so designing that flow is designing the agent. Green by accident happens in plants: the drifting probe. And naming the cause is still human work: small models trust the alarm, frontier models read the signals, but nobody caught the drift that never alarms. Test agents on a plant you can break. The human in the loop: in the hardware work it was a cable and a button, and those are being automated. In a plant it is the approval to restart, and that is the one row nobody should automate first. The models are competent. Put the plant in the loop anyway.</aside>
 </section>
 <!-- ============ Thanks ============ -->
@@ -717,10 +720,11 @@
   <aside class="notes">5:10. The claim from the September talk. Code, tests and expectations all come from the same model. Hardware is the one thing in the room that does not share those blind spots.</aside>
 </section>
 <!-- ============ 2.4 · Emulator and silicon ============ -->
-<section data-visibility="uncounted" data-timing="0">
+<section class="roomy" data-visibility="uncounted" data-timing="0">
   <div class="act"><b>2</b> · hardware in the loop</div>
   <h2>Emulator and silicon keep each other honest</h2>
-  <div class="cols two" style="margin-top:24px">
+  <div class="mid" style="top:120px;bottom:80px">
+  <div class="cols two" style="">
     <div class="card fragment rise">
       <h3><span class="num" style="width:34px;height:34px;font-size:17px">2</span>Cooja-NG: the chip calibrates the emulator</h3>
       <ul class="small">
@@ -739,19 +743,22 @@
     </div>
   </div>
   <p style="margin-top:22px"><strong>The reference never comes from the model: <span class="teal">a disassembler, the real chip, a boot log, a logic analyzer.</span></strong></p>
+  </div>
   <aside class="notes">7:45. Two more examples, fast. Cooja-NG: the chip calibrates the emulator; then the emulator is a fast proxy, and flaky becomes a number. esp32sim: verified against things the agent did not produce. The chip found what nothing inside the emulator could see. Common thread: the reference always comes from outside the model.</aside>
 </section>
 <!-- ============ 2.5 · The pattern ============ -->
-<section data-visibility="uncounted" data-timing="0">
+<section class="roomy" data-visibility="uncounted" data-timing="0">
   <div class="act"><b>2</b> · hardware in the loop</div>
   <h2>The pattern: six rules</h2>
-  <div class="cols two pattern" style="margin-top:22px;row-gap:26px">
+  <div class="mid" style="top:120px;bottom:80px">
+  <div class="cols two pattern" style="row-gap:26px">
     <div><p><span class="num">1</span><strong>Make the loop observable</strong></p><p class="small grey">If the agent cannot see it, it cannot fix it.</p></div>
     <div><p><span class="num">2</span><strong>Make it deterministic</strong></p><p class="small grey">"Flaky" is not a work item. "14 of 15" is.</p></div>
     <div><p><span class="num">3</span><strong>Compare against reality, not yourself</strong></p><p class="small grey">The reference must come from outside the model.</p></div>
     <div><p><span class="num">4</span><strong>Pin the reference outputs, then go faster</strong></p><p class="small grey">Speed is safe only when every output stays byte-identical.</p></div>
     <div><p><span class="num">5</span><strong>Keep the receipts</strong></p><p class="small grey">Data, checksums and a way to reproduce, for every claim.</p></div>
     <div><p><span class="num" style="background:var(--yellow);color:var(--ink)">6</span><strong>A human holds the board and names the cause</strong></p><p class="small grey">The agent applies fixes; the human decides what "correct" means.</p></div>
+  </div>
   </div>
   <p class="foot teal fragment rise" style="font-style:italic">Six rules — none of them about the model. All of them about what the model gets to observe.</p>
   <aside class="notes">8:45. The six rules. None is about the model. They come back at the end of part three, translated for a plant.</aside>
@@ -763,9 +770,10 @@
   <aside class="notes">18:55 (40 s). The kiln mimic at hour 48: MT101 reads 56 percent, the true air is 14. Below, the hidden truth: drying gradient almost 9, pine tolerates 3.5. Scrub back to hour 20 to show where the curves part. The agent would never see the true values; the viewer shows them because we are the oracle.</aside>
 </section>
 <!-- ============ 3.12 · Built the same way ============ -->
-<section data-visibility="uncounted" data-timing="0">
+<section class="roomy" data-visibility="uncounted" data-timing="0">
   <div class="act"><b>3</b> · the plant</div>
   <h2>Built the same way: part two's method, in six days</h2>
+  <div class="mid" style="top:120px;bottom:80px">
   <div class="stats" style="margin:26px 0 26px">
     <div class="stat"><b class="count" data-to="6">0</b><span>days, from an empty repository to both plants</span></div>
     <div class="stat"><b class="count" data-to="67">0</b><span>commits, written with a coding agent</span></div>
@@ -781,6 +789,7 @@
       <li><strong>Receipts</strong>: every agent episode is a replayable log with the model, seed, versions and reward explanation.</li>
       <li><strong>The human named the process</strong>: sawmill stage order, what a kiln operator watches, what OTTO needs to see.</li>
     </ul>
+  </div>
   </div>
   <aside class="notes">23:55. A meta point. This testbed was itself built with a coding agent, in six days, following the six rules from part two. Deterministic core; twenty golden runs compared byte for byte at every change, including a full refactor that stayed identical; every episode is a replayable receipt. And the human did the part the agent cannot: naming the process, the stage order, what matters to OTTO.</aside>
 </section>

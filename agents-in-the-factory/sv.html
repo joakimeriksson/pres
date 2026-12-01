@@ -204,7 +204,8 @@
     <path class="arrow fragment" data-fragment-index="2" style="marker-end:url(#ah2)" d="M850 95 L906 95"/>
     <g class="fragment" data-fragment-index="3">
       <path d="M906 80 L852 80" stroke="#666" stroke-width="1.6" fill="none" style="marker-end:url(#ahg)"/>
-      <text x="850" y="146" text-anchor="middle" font-size="15" fill="#666" font-style="italic">jämförs med varandra</text>
+      <text x="878" y="34" text-anchor="middle" font-size="15" fill="#666" font-style="italic">jämförs med</text>
+      <text x="878" y="52" text-anchor="middle" font-size="15" fill="#666" font-style="italic">varandra</text>
     </g>
     <g class="fragment" data-fragment-index="4">
       <path class="arrow" style="marker-end:url(#ah2)" d="M1105 140 L1105 200 L130 200 L130 134"/>
@@ -612,9 +613,10 @@
   <aside class="notes">21:05. Vad vi behöver från parterna och vad vi bidrar med. Ta med er namngivning, era zoner och IT-system, era värsta fel och era siffror. Vi bidrar med en zondesign med motivering och en målarkitektur, riktiga protokoll (testbädden publicerar redan till en riktig MQTT-broker, Sparkplug B och en OPC UA-server), en riktig PLC via OpenPLC, som tar tillbaka hårdvaran i loopen, och workshoppar där ni har sönder anläggningen själva.</aside>
 </section>
 <!-- ============ 3.15 · Slutsatser ============ -->
-<section data-timing="60">
+<section class="roomy" data-timing="60">
   <h2>Att ta med hem</h2>
-  <div class="cols three" style="margin-top:26px">
+  <div class="mid" style="top:120px;bottom:80px">
+  <div class="cols three" style="">
     <div class="card fragment rise"><p><span class="num">1</span><strong>En agent är aldrig bättre än sin information</strong></p><p class="small grey">I en anläggning kommer den från informationsflödet. Att designa flödet är att designa agenten.</p></div>
     <div class="card fragment rise"><p><span class="num">2</span><strong>Grönt av en slump finns överallt</strong></p><p class="small grey">En givare som glider håller panelen på schemat medan virket spricker — eller energin rinner iväg. Inget larmar på fysik.</p></div>
     <div class="card fragment rise"><p><span class="num">3</span><strong>Att hitta orsaken är fortfarande människans jobb</strong></p><p class="small grey">Små lokala modeller litar på larmet eller gissar för tidigt. De starkaste läser signalerna — men inte än fysiken bakom ett fel som aldrig larmar. Testa på en anläggning som får gå sönder.</p></div>
@@ -624,6 +626,7 @@
     <span>I hårdvaruarbetet var det en kabel och en knapp. <strong>I anläggningen är det godkännandet av omstarten</strong> — och det steget bör vi vara sist med att automatisera.</span>
   </div>
   <p class="fragment rise" style="text-align:center;font-size:32px;margin-top:24px">Modellerna är duktiga. <strong class="teal">Sätt anläggningen i loopen ändå.</strong></p>
+  </div>
   <aside class="notes">22:05. Tre saker. En agent är aldrig bättre än sin information; i en anläggning kommer den från informationsflödet, så att designa flödet är att designa agenten. Grönt av en slump händer i anläggningar: den glidande givaren. Och att hitta orsaken är fortfarande människans jobb: små modeller litar på larmet, de starkaste modellerna läser signalerna, men ingen fångade glidningen som aldrig larmar. Testa agenter på en anläggning som får gå sönder. Människan i loopen: i hårdvaruarbetet var det en kabel och en knapp, och de automatiseras nu. I en anläggning är det godkännandet av omstarten, och det steget bör vi vara sist med att automatisera. Modellerna är duktiga. Sätt anläggningen i loopen ändå.</aside>
 </section>
 <!-- ============ Tack ============ -->
@@ -713,10 +716,11 @@
   <aside class="notes">5:10. Påståendet från septemberföredraget. Kod, tester och förväntningar kommer alla från samma modell. Hårdvaran är det enda i rummet som inte delar de blinda fläckarna.</aside>
 </section>
 <!-- ============ 2.4 · Emulator och kisel ============ -->
-<section data-visibility="uncounted" data-timing="0">
+<section class="roomy" data-visibility="uncounted" data-timing="0">
   <div class="act"><b>2</b> · hårdvara i loopen</div>
   <h2>Emulator och kisel håller varandra ärliga</h2>
-  <div class="cols two" style="margin-top:24px">
+  <div class="mid" style="top:120px;bottom:80px">
+  <div class="cols two" style="">
     <div class="card fragment rise">
       <h3><span class="num" style="width:34px;height:34px;font-size:17px">2</span>Cooja-NG: kretsen kalibrerar emulatorn</h3>
       <ul class="small">
@@ -735,19 +739,22 @@
     </div>
   </div>
   <p style="margin-top:22px"><strong>Referensen kommer aldrig från modellen: <span class="teal">en disassembler, den riktiga kretsen, en bootlogg, en logikanalysator.</span></strong></p>
+  </div>
   <aside class="notes">7:45. Två exempel till, snabbt. Cooja-NG: kretsen kalibrerar emulatorn; sedan är emulatorn en snabb proxy, och instabilt blir ett tal. esp32sim: verifierad mot saker agenten inte själv producerat. Kretsen hittade det inget inuti emulatorn kunde se. Den röda tråden: referensen kommer alltid utifrån modellen.</aside>
 </section>
 <!-- ============ 2.5 · Mönstret ============ -->
-<section data-visibility="uncounted" data-timing="0">
+<section class="roomy" data-visibility="uncounted" data-timing="0">
   <div class="act"><b>2</b> · hårdvara i loopen</div>
   <h2>Mönstret: sex regler</h2>
-  <div class="cols two pattern" style="margin-top:22px;row-gap:26px">
+  <div class="mid" style="top:120px;bottom:80px">
+  <div class="cols two pattern" style="row-gap:26px">
     <div><p><span class="num">1</span><strong>Gör loopen observerbar</strong></p><p class="small grey">Kan agenten inte se det, kan den inte laga det.</p></div>
     <div><p><span class="num">2</span><strong>Gör den deterministisk</strong></p><p class="small grey">"Instabil" är inget arbetsärende. "14 av 15" är det.</p></div>
     <div><p><span class="num">3</span><strong>Jämför mot verkligheten, inte mot dig själv</strong></p><p class="small grey">Referensen måste komma utifrån modellen.</p></div>
     <div><p><span class="num">4</span><strong>Lås referensutdata, gå sedan fortare</strong></p><p class="small grey">Hastighet är säker bara när varje utdata förblir identiskt byte för byte.</p></div>
     <div><p><span class="num">5</span><strong>Spara kvittona</strong></p><p class="small grey">Data, kontrollsummor och ett sätt att återskapa, för varje påstående.</p></div>
     <div><p><span class="num" style="background:var(--yellow);color:var(--ink)">6</span><strong>En människa kopplar in hårdvaran och hittar orsaken</strong></p><p class="small grey">Agenten tillämpar lösningar; människan avgör vad "rätt" betyder.</p></div>
+  </div>
   </div>
   <p class="foot teal fragment rise" style="font-style:italic">Sex regler — ingen av dem handlar om modellen. Alla handlar om vad modellen får observera.</p>
   <aside class="notes">8:45. De sex reglerna. Ingen handlar om modellen. De kommer tillbaka i slutet av del tre, översatta till en anläggning.</aside>
@@ -759,9 +766,10 @@
   <aside class="notes">18:55 (40 s). Torkens processbild vid timme 48: MT101 visar 56 procent, den verkliga luften är 14. Nedanför den dolda sanningen: fuktgradient nästan 9, furu tål 3,5. Dra tillbaka till timme 20 för att visa var kurvorna skiljs åt. Agenten skulle aldrig se de sanna värdena; visaren visar dem eftersom vi är oraklet.</aside>
 </section>
 <!-- ============ 3.12 · Byggd på samma sätt ============ -->
-<section data-visibility="uncounted" data-timing="0">
+<section class="roomy" data-visibility="uncounted" data-timing="0">
   <div class="act"><b>3</b> · anläggningen</div>
   <h2>Byggd på samma sätt: metoden från del två, på sex dagar</h2>
+  <div class="mid" style="top:120px;bottom:80px">
   <div class="stats" style="margin:26px 0 26px">
     <div class="stat"><b class="count" data-to="6">0</b><span>dagar, från ett tomt repo till båda anläggningarna</span></div>
     <div class="stat"><b class="count" data-to="67">0</b><span>commits, skrivna med en kodagent</span></div>
@@ -777,6 +785,7 @@
       <li><strong>Kvitton</strong>: varje agentepisod är en uppspelningsbar logg med modell, frö, versioner och förklaring av poängen.</li>
       <li><strong>Människan namngav processen</strong>: sågverkets stegordning, vad en torkoperatör tittar på, vad OTTO behöver se.</li>
     </ul>
+  </div>
   </div>
   <aside class="notes">23:55. En metapoäng. Testbädden byggdes själv med en kodagent, på sex dagar, enligt de sex reglerna från del två. Deterministisk kärna; tjugo referenskörningar jämförda byte för byte vid varje ändring, även en hel omläggning som förblev identisk; varje episod är ett uppspelningsbart kvitto. Och människan gjorde det agenten inte kan: namngav processen, stegordningen, vad som spelar roll för OTTO.</aside>
 </section>
