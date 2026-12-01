@@ -25,7 +25,8 @@ and each slide's `data-timing` (seconds) matches it, so the speaker view's pacin
 
 ## PDF / handout
 
-Open `index.html?print-pdf` in Chrome and print to PDF (landscape, no margins). Fragments are collapsed onto one page per slide.
+`../make-pdf.py agentic-hw` writes `~/Downloads/agentic-hw.pdf`, one page per slide. (By hand: open `index.html?print-pdf`
+in Chrome and print to PDF, landscape, no margins; that prints a page per fragment step and without the print fixes.)
 
 ## The live demo (slide 9)
 

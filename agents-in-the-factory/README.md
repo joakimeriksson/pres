@@ -21,7 +21,11 @@ agentic loop, and the OTTO testbed (IT/OT, zones, a kiln fault that never alarms
 | `‹` `›` buttons | leave a demo slide with the mouse; arrow keys are forwarded from inside the viewer too |
 | `Esc` / `O` | overview |
 
-`?fragments=false` shows every slide fully built (handy for screenshots and a PDF: `index.html?print-pdf&fragments=false`).
+`?fragments=false` shows every slide fully built (handy for screenshots).
+
+**PDF:** `../make-pdf.py agents-in-the-factory/sv.html` (or `agents-in-the-factory` for English) writes
+`~/Downloads/agents-in-the-factory-sv.pdf`, one page per slide. `deck.css`/`deck.js` also carry the print fixes, so
+`sv.html?print-pdf` printed from Chrome by hand looks the same.
 
 ## The demos
 

@@ -28,7 +28,8 @@ live CandyTron 4000 demo and questions. Three parts:
 | `↻` `‹` `›` buttons | on the demo slide: reboot, or leave it with the mouse after clicking inside the emulator |
 | `Esc` / `O` | overview |
 
-`?fragments=false` shows every slide fully built (screenshots, PDF: `index.html?print-pdf&fragments=false`).
+`?fragments=false` shows every slide fully built (screenshots). PDF: `../make-pdf.py edge-ai-in-the-loop` writes
+`~/Downloads/edge-ai-in-the-loop.pdf`, one page per slide.
 
 ## The live demos
 
