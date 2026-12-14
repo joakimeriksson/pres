@@ -8,6 +8,8 @@
     ./make-pdf.py agents-in-the-factory/sv.html          -> ~/Downloads/agents-in-the-factory-sv.pdf
     ./make-pdf.py edge-ai-in-the-loop                    -> ~/Downloads/edge-ai-in-the-loop.pdf
     ./make-pdf.py agents-in-the-factory/sv.html out.pdf  -> out.pdf
+    ./make-pdf.py 100x --link                            -> every page links to its slide in the live deck
+                                                            (GitHub Pages of this repo; --link URL for another site)
 
 Serves this folder on a free local port, opens <deck>?print-pdf in headless Chrome and drives it over the DevTools
 protocol: it waits until reveal.js has laid out its print pages (in real time, so decks with live demos work too),
@@ -26,9 +28,19 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 FORCE_ONE_PAGE_PER_SLIDE = """
 Object.defineProperty(window, 'Reveal', { configurable: true, get() { return undefined; }, set(r) {
   const init = r.initialize.bind(r);
-  r.initialize = (opts = {}) => init({ ...opts, pdfSeparateFragments: false });
+  r.initialize = (opts = {}) => { tagSlideHashes(); return init({ ...opts, pdfSeparateFragments: false }); };
   Object.defineProperty(window, 'Reveal', { value: r, writable: true, configurable: true });
 }});
+// Note each slide's URL hash (#/h or #/h/v) while the slides are still in their stacks: the print layout moves
+// them into flat .pdf-page wrappers. Hidden slides are removed by reveal, so they take no index.
+function tagSlideHashes() {
+  const visible = s => s.dataset.visibility !== 'hidden';
+  [...document.querySelectorAll('.reveal .slides > section')].filter(visible).forEach((sec, h) => {
+    const inner = [...sec.querySelectorAll(':scope > section')].filter(visible);
+    if (inner.length) inner.forEach((v, i) => v.dataset.pdfHash = h + '/' + i);
+    else sec.dataset.pdfHash = String(h);
+  });
+}
 """
 
 # Runs once the print layout exists, for decks in this repo's style. reveal's print CSS zeroes every slide's padding
@@ -73,6 +85,37 @@ POLISH_FOR_PRINT = r"""
 })()
 """
 
+# --link: a small link at the bottom left of every page to the same slide in the live deck
+ADD_LIVE_LINKS = r"""
+((url) => {
+  const style = document.createElement('style');
+  style.textContent = 'html.reveal-print .pdf-page a.pdf-live-link{position:absolute;left:64px;bottom:12px;z-index:50;' +
+    'font:15px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#8a8a8a;text-decoration:none}';
+  document.head.appendChild(style);
+  let n = 0;
+  document.querySelectorAll('.pdf-page').forEach(page => {
+    const s = page.querySelector('section[data-pdf-hash]');
+    const href = url + (s ? '#/' + s.dataset.pdfHash : '');
+    const a = document.createElement('a');
+    a.className = 'pdf-live-link'; a.href = href; a.textContent = 'Live: ' + href.replace(/^https?:\/\//, '') + ' ↗';
+    page.appendChild(a); n++;
+  });
+  return n;
+})(__URL__)
+"""
+
+
+def pages_url():
+    """https://<user>.github.io/<repo>/ for this repo's GitHub remote"""
+    import re
+    remote = subprocess.run(["git", "-C", str(ROOT), "remote", "get-url", "origin"],
+                            capture_output=True, text=True).stdout.strip()
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", remote)
+    if not m:
+        sys.exit(f"--link: no GitHub remote ({remote or 'none'}); give the site's URL: --link https://...")
+    user, repo = m.groups()
+    return f"https://{repo}/" if repo.lower() == f"{user.lower()}.github.io" else f"https://{user}.github.io/{repo}/"
+
 
 def free_port():
     with socket.socket() as s:
@@ -97,7 +140,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-async def print_pdf(url, out):
+async def print_pdf(url, out, live_url=None):
     profile = tempfile.mkdtemp(prefix="deckpdf-")
     chrome = subprocess.Popen([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
                                "--remote-debugging-port=0", f"--user-data-dir={profile}", "about:blank"],
@@ -146,6 +189,8 @@ async def print_pdf(url, out):
             if not pages:
                 raise RuntimeError("reveal.js never built its print layout (is it a reveal deck?)")
             await js(POLISH_FOR_PRINT)
+            if live_url:
+                await js(ADD_LIVE_LINKS.replace("__URL__", json.dumps(live_url)))
             await js("document.fonts.ready.then(() => true)")
             await asyncio.sleep(2)   # images, iframes, charts
 
@@ -159,25 +204,40 @@ async def print_pdf(url, out):
 
 
 def main():
-    if len(sys.argv) not in (2, 3):
+    args, link = [], None
+    argv = sys.argv[1:]
+    while argv:
+        a = argv.pop(0)
+        if a == "--link":
+            link = argv.pop(0) if argv and argv[0].startswith("http") else "auto"
+        elif a.startswith("--link="):
+            link = a.split("=", 1)[1]
+        else:
+            args.append(a)
+    if len(args) not in (1, 2):
         sys.exit(__doc__.strip().split("\n\n")[1])
-    deck = Path(sys.argv[1].rstrip("/"))
+    deck = Path(args[0].rstrip("/"))
     if (ROOT / deck).is_dir():
         deck = deck / "index.html"
     if not (ROOT / deck).is_file():
         sys.exit(f"no such deck: {deck}")
     name = str(deck.parent) if deck.name == "index.html" else f"{deck.parent}-{deck.stem}"
-    out = Path(sys.argv[2]) if len(sys.argv) == 3 else Path.home() / "Downloads" / f"{name}.pdf"
+    out = Path(args[1]) if len(args) == 2 else Path.home() / "Downloads" / f"{name}.pdf"
     if not Path(CHROME).exists():
         sys.exit(f"Google Chrome not found at {CHROME}")
+
+    live_url = None
+    if link:
+        base = pages_url() if link == "auto" else link.rstrip("/") + "/"
+        live_url = base + deck.parent.as_posix() + "/" + ("" if deck.name == "index.html" else deck.name)
 
     port = free_port()
     httpd = serve(port)
     try:
-        pages = asyncio.run(print_pdf(f"http://127.0.0.1:{port}/{deck.as_posix()}?print-pdf", out))
+        pages = asyncio.run(print_pdf(f"http://127.0.0.1:{port}/{deck.as_posix()}?print-pdf", out, live_url))
     finally:
         httpd.shutdown()
-    print(f"{out} ({pages} pages)")
+    print(f"{out} ({pages} pages{', linked to ' + live_url if live_url else ''})")
 
 
 if __name__ == "__main__":
